@@ -1,3 +1,194 @@
+# Caboosh's Marlin Fork for the SKR Mini E3 V3.0
+as BTT Don't publish more than just prebuilt binaries i felt it necessary to have my own fork setup for this board. Firmware here is setup for an Ender 3 Pro.
+
+A Lot of the changes i have done here are inspired by the changes [Taomyn made in their fork.](https://github.com/Taomyn/Marlin/tree/Ender-3-Pro_SKR-Mini-E3-v3)
+
+## Printer Hardware
+- Ender 3 Pro
+- Creality DD Upgrade (the new carriage that mounts the stepper to it)
+- BTT SKR Mini E3 V3.0
+- BTT TFT35 V3
+- 3DTouch BLTouch Clone
+
+## Build Software
+ - VSCode + PlatformIO + AutoMarlinBuilder
+
+## IF FIRMWARE DOES NOT FLASH
+I've seen reports of V3.0's not flashing at all from the factory firmware, try the below:
+- Download the latest stock firmware from BTT's Github
+- Use an SD Card 4GB or Lower, format it to FAT and not FAT32
+- Copy the new firmware to the SD Card, make sure its named firmware.bin
+- Flash the stock firmware, afterwards you can flash this firmware 
+
+# Marlin Configuration
+### `platformio.ini`
+- default environment: `STM32G0B1RE_btt`
+
+
+### `Marlin/Version.h`
+- Get rid of "bugfix" in the Version String: `"v2.1.x"`
+- Set Build Date to the date/time Firmware was compiled: `__DATE " " __TIME__`
+
+
+### `Marlin/_Bootscreen.h`
+- Copied from the Ender 3 Pro Configuration Archive
+
+
+### `Marlin/Statusscreen.h`
+- Copied from the Ender 3 Pro Configuration Archive
+
+
+### `Marlin/Configuration.h`
+- Author Set to: `"(Cabooshy, E3-Pro with SKR-Mini-E3-V3.0)"`
+- Enabled `CUSTOM_VERSION_FILE`
+- Enabled `SHOW_CUSTOM_BOOTSCREEN`
+- Enabled `CUSTOM_STATUS_SCREEN_MESSAGE`
+- Set `MOTHERBOARD BOARD_BTT_SKR_MINI_E3_V3_0`
+- Set `SERIAL_PORT 2`
+- Set `BAUDRATE 115200`
+- Enabled `BAUD_RATE_GCODE`
+- Enabled `SERIAL_PORT_2`
+- Enabled `BAUDRATE_2`
+- Set `BAUDRATE_2 115200`
+- Set `CUSTOM_MACHINE_NAME "EVA-01"`
+- Set `TEMP_SENSOR_BED 1`
+- Enabled `PIDTEMPBED`
+- Enabled `PID_EDIT_MENU`
+- Enabled `PID_AUTOTUNE_MENU`
+- Set `EXTRUDE_MINTEMP` to 180 as 170 could lead to issues with some PLA Blends
+- Set `EXTRUDE_MAXLENGTH` to 250 as that is may more than enough with a Direct Drive setup.
+- Set X, Y, Z, E0 Driver Types to `TMC2209`
+- Enabled `S_CURVE_ACCELERATION`
+- Enabled `Z_MIN_PROBE_USES_Z_MIN_ENDSTOP_PIN` - my specific BLTouch Clone uses the older 8-bit wire setup of 3+2pin to connect, so this needs to be enabled.
+- Enabled `USE_PROBE_FOR_Z_HOMING` - Marlin is funky sometimes and it needs this enabled to force the firmware to use the BLTouch for Z Homing, even though supposedly `Z_MIN_PROBE_USES_Z_MIN_ENDSTOP_PIN` auto enables this.
+- Enabled `BLTOUCH`
+- Set `NOZZLE_TO_PROBE_OFFSET` to the correct values for my setup, a 3DTouch on the Minimus Backplate.
+- Set `PROBING_MARGIN 10`
+- Set `XY_PROBE_FEEDRATE (166*60)`
+- Set `Z_PROBE_FEEDRATE_FAST (10*60)`
+- Enabled `Z_AFTER_PROBING`
+- Enabled `Z_MIN_PROBE_REPEATABLILITY_TEST`
+- Set `PROBING_NOZZLE_TEMP 0` - no need to preheat the nozzle for probing
+- Set `PROBING_BED_TEMP 60` - this makes sure the Bed is preheated before it probes, as you get a more accurate ABL this way.
+- Set `INVERT_X_DIR true` and `INVERT_E0_DIR true` - Correct setup for the Ender 3 Pro
+- Set `Z_AFTER_HOMING 20` - Leaves more room to see nozzle and bed
+- Set `X_BED_SIZE 235` and `Y_BED_SIZE 235` - Correct Setup for the Ender 3 Pro
+- Set `Z_MAX_POS 250` - Correct setup for the Ender 3 Pro
+- Enabled `DEBUG_LEVELLING_FEATURE` - since the STM32G0B1RE has the RAM, we can make use of this super useful define.
+- Set `GRID_MAX_POINTS_X 7` - 5x5 is good, but 7x7 is better
+- Enabled `EXTRAPOLATE_BEYOND_GRID`
+- Enabled `ABL_BILINEAR_SUBDIVISION`
+- Enabled `LCD_BED_LEVELING`
+- Enabled `MESH_EDIT_MENU`
+- Enabled `LEVEL_BED_CORNERS`
+- Enabled `Z_SAFE_HOMING`
+- Set `HOMING_FEEDRATE_MM_M { (50*60), (50*60), (10*60) }`
+- Enabled `EEPROM_SETTINGS`
+- Enabled `NOZZLE_PARK_FEATURE`
+- Enabled `PRINTCOUNTER`
+- Enabled `SDSUPPORT`
+- Enabled `SD_CHECK_AND_RETRY`
+- Enabled `INDIVIDUAL_AXIS_HOMING_MENU`
+- Enabled `INDIVIDUAL_AXIS_HOMING_SUBMENU`
+- Enabled `CR10_STOCKDISPLAY` - This keeps compatibility with the 12864 LCD that the Ender has stock, as well as allowing Marlin Mode with the BTT TFT35 E3 V3 and similar Displays with a Marlin Emulation mode.
+- Enabled `FAN_SOFT_PWM`
+
+### `Marlin/Configuration_adv.h`
+- Set `WATCH_TEMP_PERIOD 40`
+- Set `WATCH_BED_TEMP_PERIOD 90`
+- Enabled `HOTEND_IDLE_TIMEOUT`
+- Set `HOTEND_IDLE_TIMEOUT_SEC (10*60)`
+- Enabled `USE_CONTROLLER_FAN`
+- Set `CONTROLLER_FAN_PIN PB15`
+- Enabled `CONTROLLER_FAN_EDITABLE`
+- Set `E0_AUTO_FAN_PIN PC7`
+- Enabled `QUICK_HOME`
+- Enabled `XY_FREQUENCY_LIMIT`
+- Enabled `ADAPTIVE_STEP_SMOOTHING`
+- Enabled `BEEP_ON_FEEDRATE_CHANGE`
+- Enabled `PROBE_OFFSET_WIZARD`
+- Enabled `PROBE_OFFSET_WIZARD_START_Z`
+- Set `PROBE_OFFSET_WIZARD_XY_POS { X_CENTER + 40, Y_CENTER }` - This pushes the probe back to the centre of the bed
+- Enabled `LCD_INFO_MENU`
+- Enabled `TURBO_BACK_MENU_ITEM` - This makes it so the back option stays highlighted when you're going back through the menu system.
+- Set `LCD_TIMEOUT_TO_STATUS 30000` - Stop the screen dimming too quickly
+- Enabled `SOUND_MENU_ITEM`
+- Disabled `BOOT_MARLIN_LOGO_SMALL`
+- Enabled `STATUS_MESSAGE_SCROLLING`
+- Enabled `LCD_DECIMAL_SMALL_XY`
+- Enabled `LCD_SET_PROGRESS_MANUALLY`
+- Enabled `SHOW_REMAINING_TIME`
+- Enabled `USE_M73_REMAINING_TIME`
+- Enabled `ROTATE_PROGRESS_DISPLAY`
+- Enabled `LCD_PROGRESS_BAR`
+- Enabled `LCD_PROGRESS_BAR_TEST`
+- Enabled `GCODE_REPEAT_MARKERS`
+- Enabled `SDCARD_SORT_ALPHA`
+- Set `SDSORT_LIMIT 255`
+- Set `SDSORT_GCODE true`
+- Set `SDSORT_USES_RAM true`
+- Set `SDSORT_CACHE_NAMES true`
+- Enabled `UTF_FILENAME_SUPPORT`
+- Enabled `LONG_FILENAME_HOST_SUPPORT`
+- Enabled `SCROLL_LONG_FILENAMES`
+- Enabled `AUTO_REPORT_SD_STATUS`
+- Set `SDCARD_CONNECTION ONBOARD` - This is correct for the BTT SKR Mini E3 V3.0
+- Enabled `XYZ_NO_FRAME`
+- Disabled `XYZ_HOLLOW_FRAME`
+- Disabled `STATUS_CHAMBER_ANIM` - the Ender 3 Pro is an Open Air printer, it has no Heated Chamber so therefore we don't need to show Chamber Status
+- Enabled `STATUS_ALT_BED_BITMAP` and `STATUS_ALT_FAN_BITMAP` as they look nicer imo.
+- Set `STATUS_FAN_FRAMES 4`
+- Enabled `BOOT_MARLIN_LOGO_ANIMATED`
+- Enabled `BABYSTEPPING`
+- Set `BABYSTEP_MULTIPLICATOR_Z 4`
+- Enabled `DOUBLECLICK_FOR_Z_BABYSTEPPING` - This allows you to get into the Babystepping menu by double clicking the rotary knob (Stock LCD / Marlin Emulation(needs testing it should work.))
+- Enabled `BABYSTEP_ZPROBE_OFFSET`
+- Enabled `BABYSTEP_ZPROBE_GFX_OVERLAY` - Shows you which way to turn the knob for adjustment
+- Set `BLOCK_BUFFER_SIZE 32`, `BUFSIZE 32` and `TX_BUFFER_SIZE 32` - This drastically improves the performance of the printer when using USB Comms, since the stock buffer size can get very easily overwhelmed when printing over USB.
+- Enabled `BEZIER_CURVE_SUPPORT`
+- Enabled `EMERGENCY_PARSER`
+- Enabled `ADVANCED_OK`
+- Enabled `SERIAL_FLOAT_PRECISION`
+- Enabled `ADVANCED_PAUSE_FEATURE`
+- Set `FILAMENT_CHANGE_UNLOAD_FEEDRATE 100`
+- Set `FILAMENT_CHANGE_UNLOAD_LENGTH 80`
+- Set `FILAMENT_CHANGE_SLOW_LOAD_FEEDRATE 10`
+- Set `FILAMENT_CHANGE_SLOW_LOAD_LENGTH 25`
+- Set `FILAMENT_CHANGE_FAST_LOAD_FEEDRATE 10`
+- Set `FILAMENT_CHANGE_FAST_LOAD_LENGTH 150`
+- Set `ADVANCED_PAUSE_CONTINUOUS_PURGE`
+- Enabled `PARK_HEAD_ON_PAUSE`
+- Enabled `FILAMENT_LOAD_UNLOAD_GCODES`
+- Set `X_CURRENT 580`, `Y_CURRENT 580`, `Z_CURRENT 580`, and `E0_CURRENT 650` - Correct Setup for the Ender 3 Pro
+- Set `X_CURRENT_HOME X_CURRENT /2`
+- Set `Y_CURRENT_HOME Y_CURRENT /2`
+- Set `Z_CURRENT_HOME Z_CURRENT /2`
+- Set `CHOPPER_TIMING CHOPPER_DEFAULT_24V` - Correct for the Ender 3 Pro with 24V PSU
+- Enabled `MONITOR_DRIVER_STATUS`
+- Set `Z_HYBRID_THRESHOLD 20`
+- Added `DIAG_JUMPERS_REMOVED` - As i don't use Sensorless Homing and none of the Diag Jumpers are installed, adding this define shuts up the warning related to this when compiling.
+- Set `X_STALL_SENSITIVITY 72`
+- Set `Y_STALL_SENSITIVITY 70`
+- Set `Z_STALL_SENSITIVITY 10`
+- Enabled `IMPROVE_HOMING_RELIABILITY`
+- Enabled `SQUARE_WAVE_STEPPING`
+- Enabled `TMC_DEBUG`
+- Enabled `M115_GEOMETRY_REPORT`
+- Enabled `M114_DETAIL`
+- Enabled `M114_REALTIME`
+- Enabled `REPORT_FAN_CHANGE`
+- Enabled `GCODE_QUOTED_STRINGS`
+- Enabled `GCODE_CASE_INSENSITIVE` - GCode can now be either `UPPER` or `lower` 
+- Enabled `HOST_ACTION_COMMANDS`
+- Enabled `HOST_PAUSE_M76`
+- Enabled `HOST_PROMPT_SUPPORT`
+- Enabled `HOST_STATUS_NOTIFICATIONS`
+- Enabled `CANCEL_OBJECTS` - similar to Klippers' Exclude Objects
+- Enabled `FWRETRACT`
+
+<hr>
+
+# ORIGINAL README BELOW
 <p align="center"><img src="buildroot/share/pixmaps/logo/marlin-outrun-nf-500.png" height="250" alt="MarlinFirmware's logo" /></p>
 
 <h1 align="center">Marlin 3D Printer Firmware</h1>

@@ -28,7 +28,7 @@
 /**
  * Marlin release version identifier
  */
-//#define SHORT_BUILD_VERSION "bugfix-2.1.x"
+#define SHORT_BUILD_VERSION "v2.1.x"
 
 /**
  * Verbose version identifier which should contain a reference to the location
@@ -41,7 +41,8 @@
  * here we define this default string as the date where the latest release
  * version was tagged.
  */
-//#define STRING_DISTRIBUTION_DATE "2025-08-09"
+//#define STRING_DISTRIBUTION_DATE "2025-07-30"
+#define STRING_DISTRIBUTION_DATE __DATE__ " " __TIME__
 
 /**
  * The protocol for communication to the host. Protocol indicates communication
@@ -53,7 +54,7 @@
 /**
  * Defines a generic printer name to be output to the LCD after booting Marlin.
  */
-//#define MACHINE_NAME "3D Printer"
+#define MACHINE_NAME "EVA-01"
 
 /**
  * The SOURCE_CODE_URL is the location where users will find the Marlin Source
